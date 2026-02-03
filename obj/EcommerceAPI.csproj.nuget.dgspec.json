@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "D:\\ASP_Ecommerce\\EcommerceAPI.csproj": {}
+    "D:\\ASP\\ASP_Final\\EcommerceAPI.csproj": {}
   },
   "projects": {
-    "D:\\ASP_Ecommerce\\EcommerceAPI.csproj": {
+    "D:\\ASP\\ASP_Final\\EcommerceAPI.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "D:\\ASP_Ecommerce\\EcommerceAPI.csproj",
+        "projectUniqueName": "D:\\ASP\\ASP_Final\\EcommerceAPI.csproj",
         "projectName": "EcommerceAPI",
-        "projectPath": "D:\\ASP_Ecommerce\\EcommerceAPI.csproj",
+        "projectPath": "D:\\ASP\\ASP_Final\\EcommerceAPI.csproj",
         "packagesPath": "C:\\Users\\SengMini\\.nuget\\packages\\",
-        "outputPath": "D:\\ASP_Ecommerce\\obj\\",
+        "outputPath": "D:\\ASP\\ASP_Final\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"

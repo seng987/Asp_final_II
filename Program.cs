@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using EcommerceAPI.Data;
+using EcommerceAPI.Services.Interfaces;
+using EcommerceAPI.Services.Implementations;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,7 +12,21 @@ builder.Services.AddControllers();
 builder.Services.AddDbContext<EcommerceDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
+// Register Services
+builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IInventoryService, InventoryService>();
+builder.Services.AddScoped<ICouponService, CouponService>();
+builder.Services.AddScoped<IOrderService, OrderService>();
+builder.Services.AddScoped<IWishlistService, WishlistService>();
+builder.Services.AddScoped<ICategoryService, CategoryService>();
+builder.Services.AddScoped<IProductService, ProductService>();
+builder.Services.AddScoped<ICartService, CartService>();
+builder.Services.AddScoped<IFeedbackService, FeedbackService>();
+builder.Services.AddScoped<IPaymentService, PaymentService>();
+
+
 // Add CORS
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAll", policy =>
@@ -36,7 +52,10 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+app.UseMiddleware<EcommerceAPI.Middlewares.GlobalExceptionMiddleware>();
+
 app.UseHttpsRedirection();
+
 
 app.UseCors("AllowAll");
 

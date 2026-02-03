@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using EcommerceAPI.Data;
 using EcommerceAPI.Models;
 using EcommerceAPI.DTOs;
+using EcommerceAPI.Services.Interfaces;
 
 namespace EcommerceAPI.Controllers
 {
@@ -10,150 +11,53 @@ namespace EcommerceAPI.Controllers
     [ApiController]
     public class CartController : ControllerBase
     {
-        private readonly EcommerceDbContext _context;
+        private readonly ICartService _cartService;
 
-        public CartController(EcommerceDbContext context)
+        public CartController(ICartService cartService)
         {
-            _context = context;
+            _cartService = cartService;
         }
 
         // GET: api/Cart/user/5
         [HttpGet("user/{userId}")]
         public async Task<ActionResult<CartDto>> GetUserCart(int userId)
         {
-            var cart = await _context.Carts
-                .Include(c => c.CartItems)
-                .ThenInclude(ci => ci.Product)
-                .FirstOrDefaultAsync(c => c.UserID == userId);
-
-            if (cart == null)
-            {
-                // Create a new cart for the user if doesn't exist
-                cart = new Cart
-                {
-                    UserID = userId,
-                    CreatedAt = DateTime.UtcNow
-                };
-                _context.Carts.Add(cart);
-                await _context.SaveChangesAsync();
-            }
-
-            var cartDto = new CartDto
-            {
-                CartID = cart.CartID,
-                UserID = cart.UserID,
-                CreatedAt = cart.CreatedAt,
-                CartItems = cart.CartItems.Select(ci => new CartItemDto
-                {
-                    CartItemID = ci.CartItemID,
-                    ProductID = ci.ProductID,
-                    ProductName = ci.Product.ProductName,
-                    Price = ci.Product.Price,
-                    Quantity = ci.Quantity,
-                    Total = ci.Product.Price * ci.Quantity
-                }).ToList()
-            };
-
-            return Ok(cartDto);
+            var cart = await _cartService.GetCartByUserIdAsync(userId);
+            return Ok(cart);
         }
 
         // POST: api/Cart/user/5/add
         [HttpPost("user/{userId}/add")]
         public async Task<ActionResult<CartDto>> AddToCart(int userId, AddToCartDto addToCartDto)
         {
-            // Check if product exists
-            var product = await _context.Products.FindAsync(addToCartDto.ProductID);
-            if (product == null)
+            try
             {
-                return NotFound("Product not found");
+                var cart = await _cartService.AddToCartAsync(userId, addToCartDto);
+                return Ok(cart);
             }
-
-            // Check if product has enough stock
-            if (product.Stock < addToCartDto.Quantity)
+            catch (Exception ex)
             {
-                return BadRequest("Insufficient stock");
+                return BadRequest(ex.Message);
             }
-
-            // Get or create cart
-            var cart = await _context.Carts
-                .Include(c => c.CartItems)
-                .FirstOrDefaultAsync(c => c.UserID == userId);
-
-            if (cart == null)
-            {
-                cart = new Cart
-                {
-                    UserID = userId,
-                    CreatedAt = DateTime.UtcNow
-                };
-                _context.Carts.Add(cart);
-                await _context.SaveChangesAsync();
-            }
-
-            // Check if item already exists in cart
-            var existingCartItem = cart.CartItems
-                .FirstOrDefault(ci => ci.ProductID == addToCartDto.ProductID);
-
-            if (existingCartItem != null)
-            {
-                // Update quantity
-                existingCartItem.Quantity += addToCartDto.Quantity;
-            }
-            else
-            {
-                // Add new item
-                var cartItem = new CartItem
-                {
-                    CartID = cart.CartID,
-                    ProductID = addToCartDto.ProductID,
-                    Quantity = addToCartDto.Quantity
-                };
-                _context.CartItems.Add(cartItem);
-            }
-
-            await _context.SaveChangesAsync();
-
-            return await GetUserCart(userId);
         }
 
         // PUT: api/Cart/items/5
         [HttpPut("items/{cartItemId}")]
-        public async Task<IActionResult> UpdateCartItem(int cartItemId, UpdateCartItemDto updateDto)
+        public async Task<IActionResult> UpdateCartItem(int cartItemId, [FromQuery] int userId, UpdateCartItemDto updateDto)
         {
-            var cartItem = await _context.CartItems
-                .Include(ci => ci.Product)
-                .FirstOrDefaultAsync(ci => ci.CartItemID == cartItemId);
-
-            if (cartItem == null)
-            {
-                return NotFound();
-            }
-
-            // Check if product has enough stock
-            if (cartItem.Product.Stock < updateDto.Quantity)
-            {
-                return BadRequest("Insufficient stock");
-            }
-
-            cartItem.Quantity = updateDto.Quantity;
-
-            await _context.SaveChangesAsync();
+            // Note: Added userId to query or would need it from context in a real app for security
+            var result = await _cartService.UpdateCartItemAsync(userId, cartItemId, updateDto.Quantity);
+            if (!result) return NotFound();
 
             return NoContent();
         }
 
         // DELETE: api/Cart/items/5
         [HttpDelete("items/{cartItemId}")]
-        public async Task<IActionResult> RemoveCartItem(int cartItemId)
+        public async Task<IActionResult> RemoveCartItem(int cartItemId, [FromQuery] int userId)
         {
-            var cartItem = await _context.CartItems.FindAsync(cartItemId);
-            if (cartItem == null)
-            {
-                return NotFound();
-            }
-
-            _context.CartItems.Remove(cartItem);
-            await _context.SaveChangesAsync();
+            var result = await _cartService.RemoveFromCartAsync(userId, cartItemId);
+            if (!result) return NotFound();
 
             return NoContent();
         }
@@ -162,19 +66,11 @@ namespace EcommerceAPI.Controllers
         [HttpDelete("user/{userId}/clear")]
         public async Task<IActionResult> ClearCart(int userId)
         {
-            var cart = await _context.Carts
-                .Include(c => c.CartItems)
-                .FirstOrDefaultAsync(c => c.UserID == userId);
-
-            if (cart == null)
-            {
-                return NotFound();
-            }
-
-            _context.CartItems.RemoveRange(cart.CartItems);
-            await _context.SaveChangesAsync();
+            var result = await _cartService.ClearCartAsync(userId);
+            if (!result) return NotFound();
 
             return NoContent();
         }
     }
 }
+

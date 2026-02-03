@@ -4,7 +4,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace EcommerceAPI.Models
 {
     [Table("OrderDetails")]
-    public class OrderDetail
+    public class OrderDetail : BaseEntity
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
@@ -37,3 +37,4 @@ namespace EcommerceAPI.Models
         public virtual Product Product { get; set; } = null!;
     }
 }
+

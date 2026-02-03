@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using EcommerceAPI.Data;
 using EcommerceAPI.Models;
 using EcommerceAPI.DTOs;
+using EcommerceAPI.Services.Interfaces;
 
 namespace EcommerceAPI.Controllers
 {
@@ -10,31 +11,18 @@ namespace EcommerceAPI.Controllers
     [ApiController]
     public class ProductsController : ControllerBase
     {
-        private readonly EcommerceDbContext _context;
+        private readonly IProductService _productService;
 
-        public ProductsController(EcommerceDbContext context)
+        public ProductsController(IProductService productService)
         {
-            _context = context;
+            _productService = productService;
         }
 
         // GET: api/Products
         [HttpGet]
         public async Task<ActionResult<IEnumerable<ProductDto>>> GetProducts()
         {
-            var products = await _context.Products
-                .Include(p => p.Category)
-                .Select(p => new ProductDto
-                {
-                    ProductID = p.ProductID,
-                    CategoryID = p.CategoryID,
-                    CategoryName = p.Category.CategoryName,
-                    ProductName = p.ProductName,
-                    Price = p.Price,
-                    Stock = p.Stock,
-                    ImageFile = p.ImageFile
-                })
-                .ToListAsync();
-
+            var products = await _productService.GetAllProductsAsync();
             return Ok(products);
         }
 
@@ -42,48 +30,16 @@ namespace EcommerceAPI.Controllers
         [HttpGet("{id}")]
         public async Task<ActionResult<ProductDto>> GetProduct(int id)
         {
-            var product = await _context.Products
-                .Include(p => p.Category)
-                .FirstOrDefaultAsync(p => p.ProductID == id);
-
-            if (product == null)
-            {
-                return NotFound();
-            }
-
-            var productDto = new ProductDto
-            {
-                ProductID = product.ProductID,
-                CategoryID = product.CategoryID,
-                CategoryName = product.Category.CategoryName,
-                ProductName = product.ProductName,
-                Price = product.Price,
-                Stock = product.Stock,
-                ImageFile = product.ImageFile
-            };
-
-            return Ok(productDto);
+            var product = await _productService.GetProductByIdAsync(id);
+            if (product == null) return NotFound();
+            return Ok(product);
         }
 
         // GET: api/Products/category/5
         [HttpGet("category/{categoryId}")]
         public async Task<ActionResult<IEnumerable<ProductDto>>> GetProductsByCategory(int categoryId)
         {
-            var products = await _context.Products
-                .Include(p => p.Category)
-                .Where(p => p.CategoryID == categoryId)
-                .Select(p => new ProductDto
-                {
-                    ProductID = p.ProductID,
-                    CategoryID = p.CategoryID,
-                    CategoryName = p.Category.CategoryName,
-                    ProductName = p.ProductName,
-                    Price = p.Price,
-                    Stock = p.Stock,
-                    ImageFile = p.ImageFile
-                })
-                .ToListAsync();
-
+            var products = await _productService.GetProductsByCategoryAsync(categoryId);
             return Ok(products);
         }
 
@@ -91,76 +47,23 @@ namespace EcommerceAPI.Controllers
         [HttpPost]
         public async Task<ActionResult<ProductDto>> CreateProduct(CreateProductDto createDto)
         {
-            // Check if category exists
-            if (!await _context.Categories.AnyAsync(c => c.CategoryID == createDto.CategoryID))
+            try
             {
-                return BadRequest("Category does not exist");
+                var product = await _productService.CreateProductAsync(createDto);
+                return CreatedAtAction(nameof(GetProduct), new { id = product.ProductID }, product);
             }
-
-            var product = new Product
+            catch (Exception ex)
             {
-                CategoryID = createDto.CategoryID,
-                ProductName = createDto.ProductName,
-                Price = createDto.Price,
-                Stock = createDto.Stock,
-                ImageFile = createDto.ImageFile
-            };
-
-            _context.Products.Add(product);
-            await _context.SaveChangesAsync();
-
-            var category = await _context.Categories.FindAsync(product.CategoryID);
-
-            var productDto = new ProductDto
-            {
-                ProductID = product.ProductID,
-                CategoryID = product.CategoryID,
-                CategoryName = category!.CategoryName,
-                ProductName = product.ProductName,
-                Price = product.Price,
-                Stock = product.Stock,
-                ImageFile = product.ImageFile
-            };
-
-            return CreatedAtAction(nameof(GetProduct), new { id = product.ProductID }, productDto);
+                return BadRequest(ex.Message);
+            }
         }
 
         // PUT: api/Products/5
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateProduct(int id, UpdateProductDto updateDto)
         {
-            var product = await _context.Products.FindAsync(id);
-
-            if (product == null)
-            {
-                return NotFound();
-            }
-
-            // Check if category exists
-            if (!await _context.Categories.AnyAsync(c => c.CategoryID == updateDto.CategoryID))
-            {
-                return BadRequest("Category does not exist");
-            }
-
-            product.CategoryID = updateDto.CategoryID;
-            product.ProductName = updateDto.ProductName;
-            product.Price = updateDto.Price;
-            product.Stock = updateDto.Stock;
-            product.ImageFile = updateDto.ImageFile;
-
-            try
-            {
-                await _context.SaveChangesAsync();
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                if (!ProductExists(id))
-                {
-                    return NotFound();
-                }
-                throw;
-            }
-
+            var result = await _productService.UpdateProductAsync(id, updateDto);
+            if (!result) return NotFound();
             return NoContent();
         }
 
@@ -168,21 +71,10 @@ namespace EcommerceAPI.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteProduct(int id)
         {
-            var product = await _context.Products.FindAsync(id);
-            if (product == null)
-            {
-                return NotFound();
-            }
-
-            _context.Products.Remove(product);
-            await _context.SaveChangesAsync();
-
+            var result = await _productService.DeleteProductAsync(id);
+            if (!result) return NotFound();
             return NoContent();
-        }
-
-        private bool ProductExists(int id)
-        {
-            return _context.Products.Any(e => e.ProductID == id);
         }
     }
 }
+

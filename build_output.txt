@@ -1,0 +1,25 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+D:\ASP\ASP_Final\Services\Implementations\CouponService.cs(24,42): error CS1061: 'Coupon' does not contain a definition for 'StartDate' and no accessible extension method 'StartDate' accepting a first argument of type 'Coupon' could be found (are you missing a using directive or an assembly reference?) [D:\ASP\ASP_Final\EcommerceAPI.csproj]
+D:\ASP\ASP_Final\Services\Implementations\CouponService.cs(24,80): error CS1061: 'Coupon' does not contain a definition for 'EndDate' and no accessible extension method 'EndDate' accepting a first argument of type 'Coupon' could be found (are you missing a using directive or an assembly reference?) [D:\ASP\ASP_Final\EcommerceAPI.csproj]
+D:\ASP\ASP_Final\Services\Implementations\InventoryService.cs(33,17): error CS0117: 'InventoryLog' does not contain a definition for 'QuantityChange' [D:\ASP\ASP_Final\EcommerceAPI.csproj]
+D:\ASP\ASP_Final\Services\Implementations\OrderService.cs(76,21): error CS0117: 'Order' does not contain a definition for 'OrderStatus' [D:\ASP\ASP_Final\EcommerceAPI.csproj]
+D:\ASP\ASP_Final\Services\Implementations\OrderService.cs(95,21): error CS0117: 'Shipping' does not contain a definition for 'ShippingCarrier' [D:\ASP\ASP_Final\EcommerceAPI.csproj]
+D:\ASP\ASP_Final\Controllers\FeedbackController.cs(31,31): warning CS8601: Possible null reference assignment. [D:\ASP\ASP_Final\EcommerceAPI.csproj]
+D:\ASP\ASP_Final\Controllers\FeedbackController.cs(58,27): warning CS8601: Possible null reference assignment. [D:\ASP\ASP_Final\EcommerceAPI.csproj]
+D:\ASP\ASP_Final\Controllers\FeedbackController.cs(77,31): warning CS8601: Possible null reference assignment. [D:\ASP\ASP_Final\EcommerceAPI.csproj]
+
+Build FAILED.
+
+D:\ASP\ASP_Final\Controllers\FeedbackController.cs(31,31): warning CS8601: Possible null reference assignment. [D:\ASP\ASP_Final\EcommerceAPI.csproj]
+D:\ASP\ASP_Final\Controllers\FeedbackController.cs(58,27): warning CS8601: Possible null reference assignment. [D:\ASP\ASP_Final\EcommerceAPI.csproj]
+D:\ASP\ASP_Final\Controllers\FeedbackController.cs(77,31): warning CS8601: Possible null reference assignment. [D:\ASP\ASP_Final\EcommerceAPI.csproj]
+D:\ASP\ASP_Final\Services\Implementations\CouponService.cs(24,42): error CS1061: 'Coupon' does not contain a definition for 'StartDate' and no accessible extension method 'StartDate' accepting a first argument of type 'Coupon' could be found (are you missing a using directive or an assembly reference?) [D:\ASP\ASP_Final\EcommerceAPI.csproj]
+D:\ASP\ASP_Final\Services\Implementations\CouponService.cs(24,80): error CS1061: 'Coupon' does not contain a definition for 'EndDate' and no accessible extension method 'EndDate' accepting a first argument of type 'Coupon' could be found (are you missing a using directive or an assembly reference?) [D:\ASP\ASP_Final\EcommerceAPI.csproj]
+D:\ASP\ASP_Final\Services\Implementations\InventoryService.cs(33,17): error CS0117: 'InventoryLog' does not contain a definition for 'QuantityChange' [D:\ASP\ASP_Final\EcommerceAPI.csproj]
+D:\ASP\ASP_Final\Services\Implementations\OrderService.cs(76,21): error CS0117: 'Order' does not contain a definition for 'OrderStatus' [D:\ASP\ASP_Final\EcommerceAPI.csproj]
+D:\ASP\ASP_Final\Services\Implementations\OrderService.cs(95,21): error CS0117: 'Shipping' does not contain a definition for 'ShippingCarrier' [D:\ASP\ASP_Final\EcommerceAPI.csproj]
+    3 Warning(s)
+    5 Error(s)
+
+Time Elapsed 00:00:01.56

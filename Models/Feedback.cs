@@ -3,8 +3,8 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace EcommerceAPI.Models
 {
-    [Table("Feedback")]
-    public class Feedback
+    [Table("Feedbacks")]
+    public class Feedback : BaseEntity
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
@@ -13,14 +13,25 @@ namespace EcommerceAPI.Models
         [Required]
         public int UserID { get; set; }
 
-        [Required]
-        [StringLength(1000)]
-        public string Message { get; set; } = string.Empty;
+        public int? ProductID { get; set; }
 
-        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+        public int? OrderID { get; set; }
+
+        [Range(1, 5)]
+        public int Rating { get; set; }
+
+        public string? Comment { get; set; }
+
+        public bool IsApproved { get; set; } = false;
 
         // Navigation properties
         [ForeignKey("UserID")]
         public virtual User User { get; set; } = null!;
+
+        [ForeignKey("ProductID")]
+        public virtual Product? Product { get; set; }
+
+        [ForeignKey("OrderID")]
+        public virtual Order? Order { get; set; }
     }
 }

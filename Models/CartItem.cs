@@ -4,7 +4,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace EcommerceAPI.Models
 {
     [Table("CartItems")]
-    public class CartItem
+    public class CartItem : BaseEntity
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]

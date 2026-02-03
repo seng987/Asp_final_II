@@ -43,7 +43,7 @@ namespace EcommerceAPI.DTOs
         public string ProductName { get; set; } = string.Empty;
         public decimal Price { get; set; }
         public int Stock { get; set; }
-        public string? ImageFile { get; set; }
+        public string? ImageURL { get; set; }
     }
 
     public class CreateProductDto
@@ -52,7 +52,7 @@ namespace EcommerceAPI.DTOs
         public string ProductName { get; set; } = string.Empty;
         public decimal Price { get; set; }
         public int Stock { get; set; }
-        public string? ImageFile { get; set; }
+        public string? ImageURL { get; set; }
     }
 
     public class UpdateProductDto
@@ -61,7 +61,7 @@ namespace EcommerceAPI.DTOs
         public string ProductName { get; set; } = string.Empty;
         public decimal Price { get; set; }
         public int Stock { get; set; }
-        public string? ImageFile { get; set; }
+        public string? ImageURL { get; set; }
     }
 
     // Cart DTOs
@@ -157,12 +157,13 @@ namespace EcommerceAPI.DTOs
         public int FeedbackID { get; set; }
         public int UserID { get; set; }
         public string UserName { get; set; } = string.Empty;
-        public string Message { get; set; } = string.Empty;
+        public string Comment { get; set; } = string.Empty;
         public DateTime CreatedAt { get; set; }
     }
 
     public class CreateFeedbackDto
     {
-        public string Message { get; set; } = string.Empty;
+        public string Comment { get; set; } = string.Empty;
     }
 }
+

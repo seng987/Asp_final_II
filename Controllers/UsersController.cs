@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using EcommerceAPI.Data;
 using EcommerceAPI.Models;
 using EcommerceAPI.DTOs;
+using EcommerceAPI.Services.Interfaces;
 
 namespace EcommerceAPI.Controllers
 {
@@ -11,10 +12,12 @@ namespace EcommerceAPI.Controllers
     public class UsersController : ControllerBase
     {
         private readonly EcommerceDbContext _context;
+        private readonly IAuthService _authService;
 
-        public UsersController(EcommerceDbContext context)
+        public UsersController(EcommerceDbContext context, IAuthService authService)
         {
             _context = context;
+            _authService = authService;
         }
 
         // POST: api/Users/register
@@ -27,57 +30,44 @@ namespace EcommerceAPI.Controllers
                 return BadRequest("Email already exists");
             }
 
-            // Hash password (in production, use proper password hashing like BCrypt)
-            var hashedPassword = BCrypt.Net.BCrypt.HashPassword(registerDto.Password);
-
             var user = new User
             {
                 FullName = registerDto.FullName,
                 Email = registerDto.Email,
-                Password = hashedPassword,
+                PasswordHash = _authService.HashPassword(registerDto.Password),
                 Role = "Customer"
             };
 
             _context.Users.Add(user);
             await _context.SaveChangesAsync();
 
-            var userDto = new UserDto
+            return Ok(new UserDto
             {
                 UserID = user.UserID,
                 FullName = user.FullName,
                 Email = user.Email,
                 Role = user.Role
-            };
-
-            return CreatedAtAction(nameof(GetUser), new { id = user.UserID }, userDto);
+            });
         }
 
-        // POST:  
+        // POST: api/Users/login
         [HttpPost("login")]
         public async Task<ActionResult<UserDto>> Login(UserLoginDto loginDto)
         {
-            var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == loginDto.Email);
+            var user = await _authService.AuthenticateAsync(loginDto.Email, loginDto.Password);
 
             if (user == null)
             {
                 return Unauthorized("Invalid email or password");
             }
 
-            // Verify password
-            if (!BCrypt.Net.BCrypt.Verify(loginDto.Password, user.Password))
-            {
-                return Unauthorized("Invalid email or password");
-            }
-
-            var userDto = new UserDto
+            return Ok(new UserDto
             {
                 UserID = user.UserID,
                 FullName = user.FullName,
                 Email = user.Email,
                 Role = user.Role
-            };
-
-            return Ok(userDto);
+            });
         }
 
         // GET: api/Users

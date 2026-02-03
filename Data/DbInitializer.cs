@@ -20,7 +20,7 @@ namespace EcommerceAPI.Data
                     {
                         FullName = $"User {i}",
                         Email = $"user{i}@example.com",
-                        Password = BCrypt.Net.BCrypt.HashPassword("Password123"),
+                        PasswordHash = BCrypt.Net.BCrypt.HashPassword("Password123"),
                         Role = i == 1 ? "Admin" : "Customer"
                     });
                 }
@@ -56,7 +56,7 @@ namespace EcommerceAPI.Data
                         Price = 10.99m * i,
                         Stock = 100,
                         CategoryID = categoryIds[i - 1],
-                        ImageFile = $"product{i}.jpg"
+                        ImageURL = $"product{i}.jpg"
                     });
                 }
                 context.Products.AddRange(products);
@@ -65,12 +65,12 @@ namespace EcommerceAPI.Data
             else
             {
                 // Update existing products if they don't have ImageFile
-                var productsToUpdate = context.Products.Where(p => string.IsNullOrEmpty(p.ImageFile)).ToList();
+                var productsToUpdate = context.Products.Where(p => string.IsNullOrEmpty(p.ImageURL)).ToList();
                 if (productsToUpdate.Any())
                 {
                     for (int i = 0; i < productsToUpdate.Count; i++)
                     {
-                        productsToUpdate[i].ImageFile = $"product{i + 1}.jpg";
+                        productsToUpdate[i].ImageURL = $"product{i + 1}.jpg";
                     }
                     context.SaveChanges();
                 }
@@ -182,7 +182,7 @@ namespace EcommerceAPI.Data
                     feedbacks.Add(new Feedback
                     {
                         UserID = userIds[i],
-                        Message = $"Great service! feedback {i + 1}",
+                        Comment = $"Great service! feedback {i + 1}",
                         CreatedAt = DateTime.UtcNow
                     });
                 }
